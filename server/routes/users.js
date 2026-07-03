@@ -155,3 +155,33 @@ router.post('/language', authenticate, async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
+// Экспорт данных пользователя (бэкап)
+router.get('/export', authenticate, async (req, res) => {
+    try {
+        const user = await User.findById(req.userId);
+        if (!user) {
+            return res.status(404).json({ error: 'Пользователь не найден' });
+        }
+        
+        const exportData = {
+            user: {
+                name: user.name,
+                email: user.email,
+                nativeLanguage: user.nativeLanguage,
+                learningLanguage: user.learningLanguage,
+                createdAt: user.createdAt
+            },
+            stats: user.stats,
+            vocabulary: user.vocabulary,
+            exportDate: new Date()
+        };
+        
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Content-Disposition', `attachment; filename=lingualearn_backup_${user.name}_${Date.now()}.json`);
+        res.json(exportData);
+    } catch (error) {
+        console.error('Ошибка экспорта:', error);
+        res.status(500).json({ error: error.message });
+    }
+});

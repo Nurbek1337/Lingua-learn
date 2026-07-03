@@ -45,161 +45,114 @@ router.get('/check-availability/:level', authenticate, async (req, res) => {
     });
 });
 
-// Аудио вопросы для всех языков
-const audioQuestions = {
+// Грамматика для КАЖДОГО языка отдельно
+const grammarByLanguage = {
     english: [
-        { text: 'The weather is beautiful today.', correct: 'The weather is beautiful today.' },
-        { text: 'I would like to order a pizza.', correct: 'I would like to order a pizza.' },
-        { text: 'Could you please help me with this?', correct: 'Could you please help me with this?' },
-        { text: 'I have never been to Paris before.', correct: 'I have never been to Paris before.' },
-        { text: 'She is the best teacher I have ever had.', correct: 'She is the best teacher I have ever had.' },
-        { text: 'We should leave early to avoid traffic.', correct: 'We should leave early to avoid traffic.' }
-    ],
-    spanish: [
-        { text: 'El clima está hermoso hoy.', correct: 'El clima está hermoso hoy.' },
-        { text: 'Me gustaría pedir una pizza.', correct: 'Me gustaría pedir una pizza.' },
-        { text: '¿Podrías ayudarme con esto?', correct: '¿Podrías ayudarme con esto?' },
-        { text: 'Nunca he estado en París antes.', correct: 'Nunca he estado en París antes.' },
-        { text: 'Ella es la mejor profesora que he tenido.', correct: 'Ella es la mejor profesora que he tenido.' },
-        { text: 'Deberíamos salir temprano para evitar el tráfico.', correct: 'Deberíamos salir temprano para evitar el tráfico.' }
-    ],
-    french: [
-        { text: 'Le temps est magnifique aujourd\'hui.', correct: 'Le temps est magnifique aujourd\'hui.' },
-        { text: 'Je voudrais commander une pizza.', correct: 'Je voudrais commander une pizza.' },
-        { text: 'Pourriez-vous m\'aider avec ça?', correct: 'Pourriez-vous m\'aider avec ça?' },
-        { text: 'Je ne suis jamais allé à Paris avant.', correct: 'Je ne suis jamais allé à Paris avant.' },
-        { text: 'Elle est la meilleure professeure que j\'aie jamais eue.', correct: 'Elle est la meilleure professeure que j\'aie jamais eue.' },
-        { text: 'Nous devrions partir tôt pour éviter les embouteillages.', correct: 'Nous devrions partir tôt pour éviter les embouteillages.' }
-    ],
-    german: [
-        { text: 'Das Wetter ist heute wunderschön.', correct: 'Das Wetter ist heute wunderschön.' },
-        { text: 'Ich möchte eine Pizza bestellen.', correct: 'Ich möchte eine Pizza bestellen.' },
-        { text: 'Könntest du mir bitte dabei helfen?', correct: 'Könntest du mir bitte dabei helfen?' },
-        { text: 'Ich war noch nie in Paris.', correct: 'Ich war noch nie in Paris.' },
-        { text: 'Sie ist die beste Lehrerin, die ich je hatte.', correct: 'Sie ist die beste Lehrerin, die ich je hatte.' },
-        { text: 'Wir sollten früh losfahren, um Staus zu vermeiden.', correct: 'Wir sollten früh losfahren, um Staus zu vermeiden.' }
-    ],
-    kazakh: [
-        { text: 'Бүгін ауа райы тамаша.', correct: 'Бүгін ауа райы тамаша.' },
-        { text: 'Мен пицца тапсырғым келеді.', correct: 'Мен пицца тапсырғым келеді.' },
-        { text: 'Маған осыған көмектесе аласыз ба?', correct: 'Маған осыған көмектесе аласыз ба?' },
-        { text: 'Мен бұрын Парижде болған емеспін.', correct: 'Мен бұрын Парижде болған емеспін.' },
-        { text: 'Ол менде болған ең жақсы мұғалім.', correct: 'Ол менде болған ең жақсы мұғалім.' },
-        { text: 'Тығынықтан аулақ болу үшін ерте кетуіміз керек.', correct: 'Тығынықтан аулақ болу үшін ерте кетуіміз керек.' }
-    ]
-};
-
-// База слов
-const getWordsForLevel = (language, level) => {
-    const langWords = wordsDB[language] || wordsDB.english;
-    const shuffled = [...langWords].sort(() => 0.5 - Math.random());
-    
-    if (level === 'A1') return shuffled.slice(0, 10);
-    if (level === 'A2') return shuffled.slice(0, 15);
-    if (level === 'B1') return shuffled.slice(0, 20);
-    if (level === 'B2') return shuffled.slice(0, 25);
-    return shuffled.slice(0, 30);
-};
-
-// Грамматические вопросы по уровням
-const grammarByLevel = {
-    A1: [
         { question: 'I ___ to school every day.', options: ['go', 'goes', 'going', 'went'], correct: 'go' },
         { question: 'She ___ playing piano now.', options: ['am', 'is', 'are', 'be'], correct: 'is' },
-        { question: '___ you like ice cream?', options: ['Does', 'Do', 'Is', 'Are'], correct: 'Do' },
-        { question: 'I have ___ apple.', options: ['a', 'an', 'the', '---'], correct: 'an' },
-        { question: 'He ___ to the cinema yesterday.', options: ['go', 'goes', 'went', 'going'], correct: 'went' }
+        { question: 'They ___ already finished.', options: ['has', 'have', 'is', 'are'], correct: 'have' }
     ],
-    A2: [
-        { question: 'They ___ already finished their homework.', options: ['has', 'have', 'is', 'are'], correct: 'have' },
-        { question: 'This is ___ best day of my life!', options: ['a', 'an', 'the', '---'], correct: 'the' },
-        { question: 'We ___ going to the park tomorrow.', options: ['am', 'is', 'are', 'be'], correct: 'are' },
-        { question: 'She can ___ very fast.', options: ['run', 'runs', 'running', 'ran'], correct: 'run' },
-        { question: 'Where ___ you born?', options: ['was', 'were', 'is', 'are'], correct: 'were' }
+    spanish: [
+        { question: 'Yo ___ a la escuela todos los días.', options: ['voy', 'vas', 'va', 'vamos'], correct: 'voy' },
+        { question: 'Ella ___ tocando el piano.', options: ['estoy', 'estás', 'está', 'estamos'], correct: 'está' },
+        { question: 'Ellos ya ___ terminado.', options: ['han', 'has', 'ha', 'hemos'], correct: 'han' }
     ],
-    B1: [
-        { question: 'If I ___ you, I would study harder.', options: ['was', 'were', 'am', 'is'], correct: 'were' },
-        { question: 'She ___ to the party if she had time.', options: ['will come', 'would come', 'came', 'comes'], correct: 'would come' },
-        { question: 'I wish I ___ more time.', options: ['have', 'had', 'has', 'having'], correct: 'had' },
-        { question: 'By next year, I ___ here for 5 years.', options: ['will work', 'will have worked', 'work', 'worked'], correct: 'will have worked' },
-        { question: 'The movie ___ by the time we arrived.', options: ['started', 'had started', 'has started', 'was starting'], correct: 'had started' }
+    french: [
+        { question: 'Je ___ à l\'école tous les jours.', options: ['vais', 'vas', 'va', 'allons'], correct: 'vais' },
+        { question: 'Elle ___ jouer du piano.', options: ['est', 'sont', 'sommes', 'êtes'], correct: 'est' },
+        { question: 'Ils ont déjà ___ leur devoir.', options: ['fini', 'finis', 'finie', 'finies'], correct: 'fini' }
+    ],
+    german: [
+        { question: 'Ich ___ jeden Tag zur Schule.', options: ['gehe', 'gehst', 'geht', 'gehen'], correct: 'gehe' },
+        { question: 'Sie ___ jetzt Klavier spielen.', options: ['ist', 'sind', 'bin', 'seid'], correct: 'ist' },
+        { question: 'Sie haben schon ___ .', options: ['gemacht', 'machen', 'macht', 'mache'], correct: 'gemacht' }
+    ],
+    kazakh: [
+        { question: 'Мен күн сайын мектепке ___', options: ['барамын', 'барасың', 'барады', 'барамыз'], correct: 'барамын' },
+        { question: 'Ол қазір фортепианода ___', options: ['ойнайды', 'ойнаймын', 'ойнайсың', 'ойнаймыз'], correct: 'ойнайды' },
+        { question: 'Олар үй тапсырмасын ___', options: ['жасады', 'жасадым', 'жасадың', 'жасадық'], correct: 'жасады' }
     ]
 };
 
-// Антонимы для A2
-const antonyms = {
+// Антонимы для КАЖДОГО языка отдельно
+const antonymsByLanguage = {
     english: [
         { word: 'happy', options: ['sad', 'glad', 'angry', 'tired'], correct: 'sad' },
         { word: 'big', options: ['small', 'tiny', 'large', 'huge'], correct: 'small' },
-        { word: 'fast', options: ['slow', 'quick', 'rapid', 'swift'], correct: 'slow' },
-        { word: 'good', options: ['bad', 'excellent', 'great', 'wonderful'], correct: 'bad' },
-        { word: 'expensive', options: ['cheap', 'costly', 'dear', 'pricey'], correct: 'cheap' },
-        { word: 'difficult', options: ['easy', 'hard', 'tough', 'complex'], correct: 'easy' },
-        { word: 'hot', options: ['cold', 'warm', 'boiling', 'scorching'], correct: 'cold' }
+        { word: 'fast', options: ['slow', 'quick', 'rapid', 'swift'], correct: 'slow' }
     ],
     spanish: [
         { word: 'feliz', options: ['triste', 'contento', 'alegre', 'emocionado'], correct: 'triste' },
         { word: 'grande', options: ['pequeño', 'enorme', 'gigante', 'inmenso'], correct: 'pequeño' },
-        { word: 'rápido', options: ['lento', 'veloz', 'rápido', 'ligero'], correct: 'lento' },
-        { word: 'bueno', options: ['malo', 'excelente', 'genial', 'estupendo'], correct: 'malo' },
-        { word: 'caro', options: ['barato', 'costoso', 'valioso', 'económico'], correct: 'barato' },
-        { word: 'difícil', options: ['fácil', 'complejo', 'duro', 'arduo'], correct: 'fácil' }
+        { word: 'rápido', options: ['lento', 'veloz', 'rápido', 'ligero'], correct: 'lento' }
     ],
     french: [
         { word: 'heureux', options: ['triste', 'joyeux', 'content', 'ravi'], correct: 'triste' },
         { word: 'grand', options: ['petit', 'énorme', 'immense', 'gigantesque'], correct: 'petit' },
-        { word: 'rapide', options: ['lent', 'vite', 'rapide', 'prompt'], correct: 'lent' },
-        { word: 'bon', options: ['mauvais', 'excellent', 'super', 'génial'], correct: 'mauvais' },
-        { word: 'cher', options: ['bon marché', 'coûteux', 'précieux', 'dispendieux'], correct: 'bon marché' }
+        { word: 'rapide', options: ['lent', 'vite', 'rapide', 'prompt'], correct: 'lent' }
     ],
     german: [
         { word: 'glücklich', options: ['traurig', 'fröhlich', 'zufrieden', 'optimistisch'], correct: 'traurig' },
         { word: 'groß', options: ['klein', 'riesig', 'gewaltig', 'massiv'], correct: 'klein' },
-        { word: 'schnell', options: ['langsam', 'flink', 'rasch', 'geschwind'], correct: 'langsam' },
-        { word: 'gut', options: ['schlecht', 'ausgezeichnet', 'hervorragend', 'fantastisch'], correct: 'schlecht' },
-        { word: 'teuer', options: ['billig', 'kostspielig', 'wertvoll', 'hochwertig'], correct: 'billig' }
+        { word: 'schnell', options: ['langsam', 'flink', 'rasch', 'geschwind'], correct: 'langsam' }
     ],
     kazakh: [
         { word: 'бақытты', options: ['мұңды', 'қуанышты', 'шат', 'көңілді'], correct: 'мұңды' },
         { word: 'үлкен', options: ['кішкентай', 'зор', 'алып', 'кесек'], correct: 'кішкентай' },
-        { word: 'жылдам', options: ['баяу', 'жүйрік', 'шапшаң', 'түйе'], correct: 'баяу' },
-        { word: 'жақсы', options: ['жаман', 'керемет', 'тамаша', 'өте жақсы'], correct: 'жаман' },
-        { word: 'қымбат', options: ['арзан', 'құнды', 'бағалы', 'қадірлі'], correct: 'арзан' }
+        { word: 'жылдам', options: ['баяу', 'жүйрік', 'шапшаң', 'түйе'], correct: 'баяу' }
     ]
 };
 
-// Контекстные вопросы для B1 (для всех языков)
-const contextQuestions = {
+// Контекстные вопросы для КАЖДОГО языка
+const contextByLanguage = {
     english: [
         { sentence: 'I eat an ___ every morning.', blank: 'apple' },
-        { sentence: 'My ___ likes to sleep on the sofa.', blank: 'cat' },
-        { sentence: 'I take my ___ for a walk every evening.', blank: 'dog' },
-        { sentence: 'The ___ is shining brightly today.', blank: 'sun' },
-        { sentence: 'I am reading an interesting ___ right now.', blank: 'book' }
+        { sentence: 'My ___ likes to sleep.', blank: 'cat' },
+        { sentence: 'The ___ is shining.', blank: 'sun' }
     ],
     spanish: [
         { sentence: 'Como una ___ cada mañana.', blank: 'manzana' },
         { sentence: 'Mi ___ duerme en el sofá.', blank: 'gato' },
-        { sentence: 'El ___ brilla hoy.', blank: 'sol' },
-        { sentence: 'Estoy leyendo un ___ interesante.', blank: 'libro' }
+        { sentence: 'El ___ brilla hoy.', blank: 'sol' }
     ],
     french: [
         { sentence: 'Je mange une ___ chaque matin.', blank: 'pomme' },
         { sentence: 'Mon ___ dort sur le canapé.', blank: 'chat' },
-        { sentence: 'Le ___ brille aujourd\'hui.', blank: 'soleil' },
-        { sentence: 'Je lis un ___ intéressant.', blank: 'livre' }
+        { sentence: 'Le ___ brille aujourd\'hui.', blank: 'soleil' }
     ],
     german: [
-        { sentence: 'Ich esse jeden Morgen einen ___.', blank: 'Apfel' },
+        { sentence: 'Ich esse einen ___ jeden Morgen.', blank: 'Apfel' },
         { sentence: 'Meine ___ schläft auf dem Sofa.', blank: 'Katze' },
-        { sentence: 'Die ___ scheint heute.', blank: 'Sonne' },
-        { sentence: 'Ich lese ein interessantes ___.', blank: 'Buch' }
+        { sentence: 'Die ___ scheint heute.', blank: 'Sonne' }
     ],
     kazakh: [
         { sentence: 'Мен таң сайын ___ жеймін.', blank: 'алма' },
         { sentence: 'Менің ___ диванда ұйықтайды.', blank: 'мысық' },
-        { sentence: 'Бүгін ___ жарқырап тұр.', blank: 'күн' },
-        { sentence: 'Мен қызықты ___ оқып жатырмын.', blank: 'кітап' }
+        { sentence: 'Бүгін ___ жарқырап тұр.', blank: 'күн' }
+    ]
+};
+
+// Аудио вопросы для каждого языка
+const audioByLanguage = {
+    english: [
+        { text: 'The weather is beautiful today.', correct: 'The weather is beautiful today.' },
+        { text: 'I would like to order a pizza.', correct: 'I would like to order a pizza.' }
+    ],
+    spanish: [
+        { text: 'El clima está hermoso hoy.', correct: 'El clima está hermoso hoy.' },
+        { text: 'Me gustaría pedir una pizza.', correct: 'Me gustaría pedir una pizza.' }
+    ],
+    french: [
+        { text: 'Le temps est magnifique aujourd\'hui.', correct: 'Le temps est magnifique aujourd\'hui.' },
+        { text: 'Je voudrais commander une pizza.', correct: 'Je voudrais commander une pizza.' }
+    ],
+    german: [
+        { text: 'Das Wetter ist heute wunderschön.', correct: 'Das Wetter ist heute wunderschön.' },
+        { text: 'Ich möchte eine Pizza bestellen.', correct: 'Ich möchte eine Pizza bestellen.' }
+    ],
+    kazakh: [
+        { text: 'Бүгін ауа райы тамаша.', correct: 'Бүгін ауа райы тамаша.' },
+        { text: 'Мен пицца тапсырғым келеді.', correct: 'Мен пицца тапсырғым келеді.' }
     ]
 };
 
@@ -208,14 +161,20 @@ function getRandomItems(arr, count) {
     return shuffled.slice(0, count);
 }
 
-// Генерация вопросов по уровню
-function generateQuestions(language, level, langWords) {
+// Получить вопросы для экзамена
+router.get('/questions/:language/:level', async (req, res) => {
+    const { language, level } = req.params;
+    
+    if (!wordsDB[language]) {
+        return res.status(400).json({ error: 'Язык не поддерживается' });
+    }
+    
+    const langWords = [...wordsDB[language]];
     const questions = [];
-    let wordList = getWordsForLevel(language, level);
     
-    // A1: только перевод слов (5 вопросов)
+    // A1: 5 вопросов (только перевод)
     if (level === 'A1') {
-        const selectedWords = getRandomItems(wordList, 5);
+        const selectedWords = getRandomItems(langWords, 5);
         selectedWords.forEach((word) => {
             const otherWords = langWords.filter(w => w.word !== word.word);
             const otherTranslations = otherWords.map(w => w.translation);
@@ -237,49 +196,10 @@ function generateQuestions(language, level, langWords) {
         });
     }
     
-    // A2: перевод + антонимы (8 вопросов)
+    // A2: 8 вопросов (5 переводов + 3 антонима)
     if (level === 'A2') {
-        // 4 перевода
-        const selectedWords = getRandomItems(wordList, 4);
-        selectedWords.forEach((word) => {
-            const otherWords = langWords.filter(w => w.word !== word.word);
-            const otherTranslations = otherWords.map(w => w.translation);
-            const uniqueTranslations = [...new Set(otherTranslations)];
-            const randomTranslations = uniqueTranslations.sort(() => 0.5 - Math.random()).slice(0, 3);
-            
-            let options = [word.translation, ...randomTranslations];
-            while (options.length < 4) options.push('???');
-            options = options.sort(() => 0.5 - Math.random());
-            
-            questions.push({
-                id: questions.length + 1,
-                word: word.word,
-                type: 'translation',
-                question: `Что означает слово "${word.word}"?`,
-                options: options,
-                correctAnswer: word.translation
-            });
-        });
-        
-        // 4 антонима
-        const antList = antonyms[language] || antonyms.english;
-        const selectedAnts = getRandomItems(antList, 4);
-        selectedAnts.forEach((ant) => {
-            questions.push({
-                id: questions.length + 1,
-                word: ant.word,
-                type: 'antonym',
-                question: `Выбери антоним слова "${ant.word}"`,
-                options: ant.options,
-                correctAnswer: ant.correct
-            });
-        });
-    }
-    
-    // B1: перевод + антонимы + контекст + грамматика (12 вопросов)
-    if (level === 'B1') {
-        // 3 перевода
-        const selectedWords = getRandomItems(wordList, 3);
+        // 5 переводов
+        const selectedWords = getRandomItems(langWords, 5);
         selectedWords.forEach((word) => {
             const otherWords = langWords.filter(w => w.word !== word.word);
             const otherTranslations = otherWords.map(w => w.translation);
@@ -301,7 +221,46 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 3 антонима
-        const antList = antonyms[language] || antonyms.english;
+        const antList = antonymsByLanguage[language] || antonymsByLanguage.english;
+        const selectedAnts = getRandomItems(antList, 3);
+        selectedAnts.forEach((ant) => {
+            questions.push({
+                id: questions.length + 1,
+                word: ant.word,
+                type: 'antonym',
+                question: `Выбери антоним слова "${ant.word}"`,
+                options: ant.options,
+                correctAnswer: ant.correct
+            });
+        });
+    }
+    
+    // B1: 12 вопросов (4 перевода + 3 антонима + 3 контекста + 2 грамматики)
+    if (level === 'B1') {
+        // 4 перевода
+        const selectedWords = getRandomItems(langWords, 4);
+        selectedWords.forEach((word) => {
+            const otherWords = langWords.filter(w => w.word !== word.word);
+            const otherTranslations = otherWords.map(w => w.translation);
+            const uniqueTranslations = [...new Set(otherTranslations)];
+            const randomTranslations = uniqueTranslations.sort(() => 0.5 - Math.random()).slice(0, 3);
+            
+            let options = [word.translation, ...randomTranslations];
+            while (options.length < 4) options.push('???');
+            options = options.sort(() => 0.5 - Math.random());
+            
+            questions.push({
+                id: questions.length + 1,
+                word: word.word,
+                type: 'translation',
+                question: `Что означает слово "${word.word}"?`,
+                options: options,
+                correctAnswer: word.translation
+            });
+        });
+        
+        // 3 антонима
+        const antList = antonymsByLanguage[language] || antonymsByLanguage.english;
         const selectedAnts = getRandomItems(antList, 3);
         selectedAnts.forEach((ant) => {
             questions.push({
@@ -315,7 +274,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 3 контекста
-        const context = contextQuestions[language] || contextQuestions.english;
+        const context = contextByLanguage[language] || contextByLanguage.english;
         const selectedContext = getRandomItems(context, 3);
         selectedContext.forEach((c) => {
             const otherWords = langWords.filter(w => w.word !== c.blank).slice(0, 3).map(w => w.word);
@@ -331,9 +290,9 @@ function generateQuestions(language, level, langWords) {
             });
         });
         
-        // 3 грамматики
-        const grammar = grammarByLevel.B1;
-        const selectedGrammar = getRandomItems(grammar, 3);
+        // 2 грамматики
+        const grammar = grammarByLanguage[language] || grammarByLanguage.english;
+        const selectedGrammar = getRandomItems(grammar, 2);
         selectedGrammar.forEach((g) => {
             questions.push({
                 id: questions.length + 1,
@@ -346,10 +305,10 @@ function generateQuestions(language, level, langWords) {
         });
     }
     
-    // B2: перевод + антонимы + контекст + грамматика + аудио-выбор (15 вопросов)
+    // B2: 15 вопросов (3 перевода + 2 антонима + 2 контекста + 3 грамматики + 5 аудио)
     if (level === 'B2') {
         // 3 перевода
-        const selectedWords = getRandomItems(wordList, 3);
+        const selectedWords = getRandomItems(langWords, 3);
         selectedWords.forEach((word) => {
             const otherWords = langWords.filter(w => w.word !== word.word);
             const otherTranslations = otherWords.map(w => w.translation);
@@ -371,7 +330,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 2 антонима
-        const antList = antonyms[language] || antonyms.english;
+        const antList = antonymsByLanguage[language] || antonymsByLanguage.english;
         const selectedAnts = getRandomItems(antList, 2);
         selectedAnts.forEach((ant) => {
             questions.push({
@@ -385,7 +344,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 2 контекста
-        const context = contextQuestions[language] || contextQuestions.english;
+        const context = contextByLanguage[language] || contextByLanguage.english;
         const selectedContext = getRandomItems(context, 2);
         selectedContext.forEach((c) => {
             const otherWords = langWords.filter(w => w.word !== c.blank).slice(0, 3).map(w => w.word);
@@ -402,7 +361,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 3 грамматики
-        const grammar = grammarByLevel.B1;
+        const grammar = grammarByLanguage[language] || grammarByLanguage.english;
         const selectedGrammar = getRandomItems(grammar, 3);
         selectedGrammar.forEach((g) => {
             questions.push({
@@ -415,29 +374,29 @@ function generateQuestions(language, level, langWords) {
             });
         });
         
-        // 5 аудио-вопросов (выбор из 4 вариантов)
-        const audioList = audioQuestions[language] || audioQuestions.english;
-        const selectedAudio = getRandomItems(audioList, 5);
-        selectedAudio.forEach((audio) => {
-            const wrongOptions = audioList.filter(a => a.text !== audio.text).slice(0, 3).map(a => a.text);
-            const options = [audio.text, ...wrongOptions].sort(() => 0.5 - Math.random());
+        // 5 аудио
+        const audio = audioByLanguage[language] || audioByLanguage.english;
+        const selectedAudio = getRandomItems(audio, 5);
+        selectedAudio.forEach((a) => {
+            const wrongOptions = audio.filter(aa => aa.text !== a.text).slice(0, 3).map(aa => aa.text);
+            const options = [a.text, ...wrongOptions].sort(() => 0.5 - Math.random());
             
             questions.push({
                 id: questions.length + 1,
                 word: '',
                 type: 'audio',
                 question: `Прослушай аудио и выбери правильный вариант:`,
-                audioText: audio.text,
+                audioText: a.text,
                 options: options,
-                correctAnswer: audio.text
+                correctAnswer: a.text
             });
         });
     }
     
-    // C1: всё из B2 + написание под диктовку (20 вопросов)
+    // C1: 20 вопросов (2 перевода + 2 антонима + 2 контекста + 3 грамматики + 6 аудио + 5 диктантов)
     if (level === 'C1') {
         // 2 перевода
-        const selectedWords = getRandomItems(wordList, 2);
+        const selectedWords = getRandomItems(langWords, 2);
         selectedWords.forEach((word) => {
             const otherWords = langWords.filter(w => w.word !== word.word);
             const otherTranslations = otherWords.map(w => w.translation);
@@ -459,7 +418,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 2 антонима
-        const antList = antonyms[language] || antonyms.english;
+        const antList = antonymsByLanguage[language] || antonymsByLanguage.english;
         const selectedAnts = getRandomItems(antList, 2);
         selectedAnts.forEach((ant) => {
             questions.push({
@@ -473,7 +432,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 2 контекста
-        const context = contextQuestions[language] || contextQuestions.english;
+        const context = contextByLanguage[language] || contextByLanguage.english;
         const selectedContext = getRandomItems(context, 2);
         selectedContext.forEach((c) => {
             const otherWords = langWords.filter(w => w.word !== c.blank).slice(0, 3).map(w => w.word);
@@ -490,7 +449,7 @@ function generateQuestions(language, level, langWords) {
         });
         
         // 3 грамматики
-        const grammar = grammarByLevel.B1;
+        const grammar = grammarByLanguage[language] || grammarByLanguage.english;
         const selectedGrammar = getRandomItems(grammar, 3);
         selectedGrammar.forEach((g) => {
             questions.push({
@@ -503,26 +462,26 @@ function generateQuestions(language, level, langWords) {
             });
         });
         
-        // 6 аудио-вопросов (выбор из 4 вариантов)
-        const audioList = audioQuestions[language] || audioQuestions.english;
-        const selectedAudio = getRandomItems(audioList, 6);
-        selectedAudio.forEach((audio) => {
-            const wrongOptions = audioList.filter(a => a.text !== audio.text).slice(0, 3).map(a => a.text);
-            const options = [audio.text, ...wrongOptions].sort(() => 0.5 - Math.random());
+        // 6 аудио
+        const audio = audioByLanguage[language] || audioByLanguage.english;
+        const selectedAudio = getRandomItems(audio, 6);
+        selectedAudio.forEach((a) => {
+            const wrongOptions = audio.filter(aa => aa.text !== a.text).slice(0, 3).map(aa => aa.text);
+            const options = [a.text, ...wrongOptions].sort(() => 0.5 - Math.random());
             
             questions.push({
                 id: questions.length + 1,
                 word: '',
                 type: 'audio',
                 question: `Прослушай аудио и выбери правильный вариант:`,
-                audioText: audio.text,
+                audioText: a.text,
                 options: options,
-                correctAnswer: audio.text
+                correctAnswer: a.text
             });
         });
         
-        // 5 диктантов (написание услышанного)
-        const dictationList = audioQuestions[language] || audioQuestions.english;
+        // 5 диктантов
+        const dictationList = audioByLanguage[language] || audioByLanguage.english;
         const selectedDictation = getRandomItems(dictationList, 5);
         selectedDictation.forEach((d) => {
             questions.push({
@@ -536,25 +495,14 @@ function generateQuestions(language, level, langWords) {
         });
     }
     
-    return questions.sort(() => 0.5 - Math.random());
-}
-
-// Получить вопросы для экзамена
-router.get('/questions/:language/:level', async (req, res) => {
-    const { language, level } = req.params;
-    
-    if (!wordsDB[language]) {
-        return res.status(400).json({ error: 'Язык не поддерживается' });
-    }
-    
-    const langWords = [...wordsDB[language]];
-    const questions = generateQuestions(language, level, langWords);
+    // Перемешиваем все вопросы
+    const finalQuestions = questions.sort(() => 0.5 - Math.random());
     
     res.json({
         language,
         level: level,
-        questions: questions,
-        totalQuestions: questions.length
+        questions: finalQuestions,
+        totalQuestions: finalQuestions.length
     });
 });
 

@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     nativeLanguage: { type: String, default: 'ru' },
-    learningLanguage: { type: String, default: 'english' }, // ← выбранный язык для изучения
+    learningLanguage: { type: String, default: 'english' },
     createdAt: { type: Date, default: Date.now },
     stats: {
         wordsLearned: { type: Number, default: 0 },
@@ -21,9 +22,25 @@ const userSchema = new mongoose.Schema({
         translation: { type: String, required: true },
         example: { type: String, default: '' },
         learnedAt: { type: Date, default: Date.now },
-        timesReviewed: { type: Number, default: 1 },
-        language: { type: String, default: 'english' } // ← язык слова
+        timesReviewed: { type: Number, default: 1 }
     }]
 });
+
+// Хэширование пароля перед сохранением
+userSchema.pre('save', async function(next) {
+    if (!this.isModified('password')) return next();
+    try {
+        const salt = await bcrypt.genSalt(10);
+        this.password = await bcrypt.hash(this.password, salt);
+        next();
+    } catch (err) {
+        next(err);
+    }
+});
+
+// Метод для сравнения пароля (ОБЯЗАТЕЛЕН ДЛЯ ВХОДА)
+userSchema.methods.comparePassword = async function(candidatePassword) {
+    return await bcrypt.compare(candidatePassword, this.password);
+};
 
 module.exports = mongoose.model('User', userSchema);
